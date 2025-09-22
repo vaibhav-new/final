@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Dimensions, RefreshControl, Alert, Image } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Dimensions, RefreshControl, Alert, Image, StatusBar } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Bell, MapPin, Users, TrendingUp, CircleCheck as CheckCircle, Trophy, MessageSquare, Star, Activity, Zap, Target, Award, ChevronLeft, ChevronRight } from 'lucide-react-native';
+import { Bell, MapPin, Users, TrendingUp, CircleCheck as CheckCircle, Trophy, MessageSquare, Star, Activity, Zap, Target, Award, ChevronLeft, ChevronRight, Menu } from 'lucide-react-native';
 import { getCurrentUser, getUserProfile, getIssues, getPosts, getTenders, getUserBids, getUserNotifications, getLeaderboard, getUserIssues } from '../../lib/supabase';
 import { useTranslation } from 'react-i18next';
 import { useRouter } from 'expo-router';
@@ -271,10 +271,8 @@ export default function HomeScreen() {
   }
 
   return (
-    <LinearGradient 
-      colors={['#DBEAFE', '#EFF6FF', '#F8FAFC']} 
-      style={styles.container}
-    >
+    <View style={styles.container}>
+      <StatusBar barStyle="light-content" backgroundColor="#2C1810" />
       <ScrollView
         style={styles.scrollView}
         showsVerticalScrollIndicator={false}
@@ -283,61 +281,80 @@ export default function HomeScreen() {
         }
       >
         {/* Header */}
-        <View style={styles.header}>
-          <View style={styles.headerTop}>
-            <View>
-              <Text style={styles.greeting}>
-                {getGreeting()}, {profile?.full_name?.split(' ')[0] || 'User'}!
-              </Text>
-              <View style={styles.userBadge}>
-                <Text style={styles.userType}>
-                  {getUserTypeDisplay(profile?.user_type)}
+        <View style={styles.masthead}>
+          <LinearGradient
+            colors={['#2C1810', '#8B4513', '#D2B48C']}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={styles.mastheadGradient}
+          >
+            <View style={styles.mastheadContent}>
+              <View style={styles.mastheadHeader}>
+                <TouchableOpacity style={styles.menuButton}>
+                  <Menu size={24} color="#F5F5DC" />
+                </TouchableOpacity>
+                <TouchableOpacity style={styles.notificationButton}>
+                  <Bell size={20} color="#F5F5DC" />
+                  {unreadNotifications > 0 && (
+                    <View style={styles.notificationBadge}>
+                      <Text style={styles.notificationText}>{unreadNotifications}</Text>
+                    </View>
+                  )}
+                </TouchableOpacity>
+              </View>
+              
+              <View style={styles.titleSection}>
+                <Text style={styles.cityLabel}>CIVIC DASHBOARD</Text>
+                <Text style={styles.mainTitle}>
+                  {getGreeting().toUpperCase()},{'\n'}
+                  <Text style={styles.userName}>{profile?.full_name?.split(' ')[0]?.toUpperCase() || 'CITIZEN'}</Text>
                 </Text>
+                <View style={styles.userTypeBadge}>
+                  <Text style={styles.userTypeText}>
+                    {getUserTypeDisplay(profile?.user_type).toUpperCase()}
+                  </Text>
+                </View>
               </View>
             </View>
-            <TouchableOpacity style={styles.notificationBtn}>
-              <Bell size={18} color="#1F2937" />
-              {unreadNotifications > 0 && (
-                <View style={styles.notificationDot}>
-                  <Text style={styles.notificationCount}>{unreadNotifications}</Text>
-                </View>
-              )}
-            </TouchableOpacity>
-          </View>
+          </LinearGradient>
         </View>
 
-        {/* Photo Carousel */}
-        <View style={styles.carouselSection}>
-          <View style={styles.carousel}>
+        {/* Urban Development Banner - Magazine Cover Style */}
+        <View style={styles.urbanBanner}>
+          <View style={styles.urbanBannerContainer}>
             <Image 
               source={{ uri: carouselImages[currentImageIndex].url }}
-              style={styles.carouselImage}
+              style={styles.urbanBannerImage}
             />
-            <View style={styles.carouselOverlay}>
-              <View style={styles.carouselContent}>
-                <Text style={styles.carouselTitle}>
+            <LinearGradient
+              colors={['rgba(44, 24, 16, 0.8)', 'rgba(44, 24, 16, 0.4)', 'transparent']}
+              style={styles.urbanBannerOverlay}
+            >
+              <View style={styles.urbanBannerContent}>
+                <Text style={styles.urbanBannerCategory}>URBAN DEVELOPMENT</Text>
+                <Text style={styles.urbanBannerTitle}>
                   {carouselImages[currentImageIndex].title}
                 </Text>
-                <Text style={styles.carouselDesc}>
+                <Text style={styles.urbanBannerSubtitle}>
                   {carouselImages[currentImageIndex].desc}
                 </Text>
               </View>
-              <View style={styles.carouselControls}>
-                <TouchableOpacity onPress={prevImage} style={styles.carouselBtn}>
-                  <ChevronLeft size={16} color="#FFFFFF" />
+              <View style={styles.urbanBannerControls}>
+                <TouchableOpacity onPress={prevImage} style={styles.urbanBannerBtn}>
+                  <ChevronLeft size={18} color="#F5F5DC" />
                 </TouchableOpacity>
-                <TouchableOpacity onPress={nextImage} style={styles.carouselBtn}>
-                  <ChevronRight size={16} color="#FFFFFF" />
+                <TouchableOpacity onPress={nextImage} style={styles.urbanBannerBtn}>
+                  <ChevronRight size={18} color="#F5F5DC" />
                 </TouchableOpacity>
               </View>
-            </View>
-            <View style={styles.carouselDots}>
+            </LinearGradient>
+            <View style={styles.urbanBannerDots}>
               {carouselImages.map((_, index) => (
                 <View 
                   key={index}
                   style={[
-                    styles.dot, 
-                    index === currentImageIndex && styles.activeDot
+                    styles.urbanDot, 
+                    index === currentImageIndex && styles.urbanActiveDot
                   ]} 
                 />
               ))}
@@ -345,124 +362,140 @@ export default function HomeScreen() {
           </View>
         </View>
 
-        {/* Stats Cards */}
-        <View style={styles.statsSection}>
-          <View style={styles.statsRow}>
-            <View style={[styles.statCard, { backgroundColor: '#FEF3C7' }]}>
-              <View style={[styles.statIcon, { backgroundColor: '#F59E0B' }]}>
-                <MapPin size={14} color="#FFFFFF" />
-              </View>
-              <Text style={styles.statNumber}>{stats.myIssues}</Text>
-              <Text style={styles.statLabel}>Issues</Text>
+        {/* Asymmetrical Stats Cards */}
+        <View style={styles.statsGrid}>
+          {/* Large Issues Card - Diagonal */}
+          <View style={[styles.statCardLarge, styles.diagonalCard]}>
+            <View style={styles.statCardHeader}>
+              <Text style={styles.statCardCategory}>CIVIC ENGAGEMENT</Text>
+              <MapPin size={20} color="#8B4513" />
+            </View>
+            <Text style={styles.statCardNumber}>{stats.myIssues}</Text>
+            <Text style={styles.statCardLabel}>ISSUES{'\n'}REPORTED</Text>
+            <View style={styles.statCardAccent} />
+          </View>
+
+          {/* Staggered smaller cards */}
+          <View style={styles.smallCardsContainer}>
+            <View style={[styles.statCardSmall, styles.staggeredCard1]}>
+              <Text style={styles.smallCardNumber}>#{stats.rank}</Text>
+              <Text style={styles.smallCardLabel}>COMMUNITY{'\n'}RANK</Text>
+              <Trophy size={16} color="#2C1810" />
             </View>
             
-            <View style={[styles.statCard, { backgroundColor: '#D1FAE5' }]}>
-              <View style={[styles.statIcon, { backgroundColor: '#10B981' }]}>
-                <CheckCircle size={14} color="#FFFFFF" />
-              </View>
-              <Text style={styles.statNumber}>{stats.resolvedIssues}</Text>
-              <Text style={styles.statLabel}>Resolved</Text>
+            <View style={[styles.statCardSmall, styles.staggeredCard2]}>
+              <Text style={styles.smallCardNumber}>{stats.points}</Text>
+              <Text style={styles.smallCardLabel}>CIVIC{'\n'}POINTS</Text>
+              <Star size={16} color="#8B4513" />
             </View>
+          </View>
 
-            <View style={[styles.statCard, { backgroundColor: '#E0E7FF' }]}>
-              <View style={[styles.statIcon, { backgroundColor: '#3B82F6' }]}>
-                <Trophy size={14} color="#FFFFFF" />
-              </View>
-              <Text style={styles.statNumber}>#{stats.rank}</Text>
-              <Text style={styles.statLabel}>Rank</Text>
+          {/* Resolved Issues - Overlapping */}
+          <View style={[styles.statCardMedium, styles.overlappingCard]}>
+            <View style={styles.resolvedCardContent}>
+              <CheckCircle size={24} color="#2C5530" />
+              <Text style={styles.resolvedCardNumber}>{stats.resolvedIssues}</Text>
+              <Text style={styles.resolvedCardLabel}>RESOLVED</Text>
             </View>
-
-            <View style={[styles.statCard, { backgroundColor: '#F3E8FF' }]}>
-              <View style={[styles.statIcon, { backgroundColor: '#8B5CF6' }]}>
-                <Star size={14} color="#FFFFFF" />
-              </View>
-              <Text style={styles.statNumber}>{stats.points}</Text>
-              <Text style={styles.statLabel}>Points</Text>
-            </View>
+            <View style={styles.resolvedCardBg} />
           </View>
         </View>
 
-        {/* Community Impact */}
-        <View style={styles.impactSection}>
-          <Text style={styles.sectionTitle}>Community Impact</Text>
-          <View style={styles.impactGrid}>
-            <View style={styles.impactCard}>
-              <View style={styles.impactHeader}>
-                <TrendingUp size={16} color="#059669" />
-                <Text style={styles.impactValue}>{stats.totalIssues}</Text>
+        {/* Editorial Impact Section */}
+        <View style={styles.editorialSection}>
+          <View style={styles.editorialHeader}>
+            <Text style={styles.editorialTitle}>COMMUNITY{'\n'}IMPACT</Text>
+            <View style={styles.editorialLine} />
+          </View>
+          
+          <View style={styles.impactCardsContainer}>
+            <View style={styles.impactCardPrimary}>
+              <Text style={styles.impactPrimaryNumber}>{stats.totalIssues}</Text>
+              <Text style={styles.impactPrimaryLabel}>TOTAL{'\n'}ISSUES</Text>
+              <View style={styles.impactPrimaryIcon}>
+                <TrendingUp size={20} color="#2C5530" />
               </View>
-              <Text style={styles.impactLabel}>Total Issues</Text>
-              <Text style={styles.impactSub}>Community wide</Text>
             </View>
-
-            <View style={styles.impactCard}>
-              <View style={styles.impactHeader}>
-                <Zap size={16} color="#DC2626" />
-                <Text style={styles.impactValue}>
+            
+            <View style={styles.impactCardsSecondary}>
+              <View style={styles.impactCardSecondary}>
+                <Text style={styles.impactSecondaryNumber}>
                   {stats.totalIssues > 0 ? Math.round((stats.resolvedIssues / stats.totalIssues) * 100) : 0}%
                 </Text>
+                <Text style={styles.impactSecondaryLabel}>RESOLUTION</Text>
+                <Zap size={14} color="#8B4513" />
               </View>
-              <Text style={styles.impactLabel}>Resolution Rate</Text>
-              <Text style={styles.impactSub}>This month</Text>
-            </View>
-
-            <View style={styles.impactCard}>
-              <View style={styles.impactHeader}>
-                <Activity size={16} color="#7C2D12" />
-                <Text style={styles.impactValue}>{stats.responseTime}</Text>
+              
+              <View style={styles.impactCardSecondary}>
+                <Text style={styles.impactSecondaryNumber}>{stats.responseTime}</Text>
+                <Text style={styles.impactSecondaryLabel}>AVG RESPONSE</Text>
+                <Activity size={14} color="#2C1810" />
               </View>
-              <Text style={styles.impactLabel}>Avg Response</Text>
-              <Text style={styles.impactSub}>Time to resolve</Text>
             </View>
           </View>
         </View>
 
-        {/* Recent Activity */}
-        <View style={styles.activitySection}>
-          <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>Recent Activity</Text>
-            <TouchableOpacity onPress={() => router.push('/user-reports')}>
-              <Text style={styles.seeAllBtn}>See all</Text>
+        {/* Editorial Activity Section */}
+        <View style={styles.editorialActivitySection}>
+          <View style={styles.activityHeader}>
+            <View style={styles.activityTitleContainer}>
+              <Text style={styles.activityTitle}>RECENT{'\n'}ACTIVITY</Text>
+              <View style={styles.activityAccent} />
+            </View>
+            <TouchableOpacity style={styles.seeAllButton} onPress={() => router.push('/user-reports')}>
+              <Text style={styles.seeAllText}>VIEW ALL</Text>
             </TouchableOpacity>
           </View>
           
-          <View style={styles.activityList}>
+          <View style={styles.editorialActivityList}>
             {recentActivity.slice(0, 4).map((activity, index) => (
-              <TouchableOpacity key={`${activity.type}-${activity.id}-${index}`} style={styles.activityItem}>
-                <View style={styles.activityIcon}>
-                  <Text style={styles.activityEmoji}>{activity.icon}</Text>
-                </View>
-                <View style={styles.activityContent}>
-                  <Text style={styles.activityTitle} numberOfLines={1}>
+              <TouchableOpacity 
+                key={`${activity.type}-${activity.id}-${index}`} 
+                style={[styles.editorialActivityItem, { transform: [{ rotate: `${(index % 2 === 0 ? -1 : 1) * 0.5}deg` }] }]}
+              >
+                <View style={styles.editorialActivityContent}>
+                  <Text style={styles.editorialActivityTitle} numberOfLines={1}>
                     {activity.title}
                   </Text>
-                  <Text style={styles.activityTime}>{activity.time}</Text>
+                  <Text style={styles.editorialActivityTime}>{activity.time}</Text>
+                  <View style={[styles.editorialActivityStatus, { backgroundColor: activity.color }]} />
                 </View>
-                <View style={[styles.activityStatus, { backgroundColor: activity.color }]}>
-                  <Text style={styles.statusText}>{activity.status}</Text>
-                </View>
+                <Text style={styles.editorialActivityIcon}>{activity.icon}</Text>
               </TouchableOpacity>
             ))}
           </View>
         </View>
 
-        {/* Quick Actions */}
-        <View style={styles.actionsSection}>
-          <Text style={styles.sectionTitle}>Quick Actions</Text>
-          <View style={styles.actionsGrid}>
+        {/* Editorial Quick Actions */}
+        <View style={styles.editorialActionsSection}>
+          <View style={styles.actionsHeader}>
+            <Text style={styles.actionsTitle}>QUICK{'\n'}ACTIONS</Text>
+            <View style={styles.actionsTitleLine} />
+          </View>
+          <View style={styles.editorialActionsGrid}>
             {[
-              { icon: MapPin, label: 'Report', color: '#EF4444', bg: '#FEF2F2' },
-              { icon: TrendingUp, label: 'Analytics', color: '#F59E0B', bg: '#FFFBEB' },
-              { icon: Users, label: 'Community', color: '#10B981', bg: '#ECFDF5' },
-              { icon: MessageSquare, label: 'Messages', color: '#8B5CF6', bg: '#F5F3FF' },
+              { icon: MapPin, label: 'REPORT\nISSUE', color: '#8B4513', bg: '#F5E6D3' },
+              { icon: TrendingUp, label: 'VIEW\nANALYTICS', color: '#2C5530', bg: '#E8F5E8' },
+              { icon: Users, label: 'JOIN\nCOMMUNITY', color: '#2C1810', bg: '#F0E6D2' },
+              { icon: MessageSquare, label: 'SEND\nFEEDBACK', color: '#8B4513', bg: '#F5E6D3' },
             ].map((action, index) => {
               const IconComponent = action.icon;
               return (
-                <TouchableOpacity key={index} style={[styles.actionCard, { backgroundColor: action.bg }]}>
-                  <View style={[styles.actionIcon, { backgroundColor: action.color }]}>
-                    <IconComponent size={16} color="#FFFFFF" />
+                <TouchableOpacity 
+                  key={index} 
+                  style={[
+                    styles.editorialActionCard, 
+                    { backgroundColor: action.bg },
+                    index % 2 === 0 ? styles.actionCardLeft : styles.actionCardRight
+                  ]}
+                >
+                  <View style={styles.editorialActionContent}>
+                    <IconComponent size={20} color={action.color} />
+                    <Text style={[styles.editorialActionLabel, { color: action.color }]}>
+                      {action.label}
+                    </Text>
                   </View>
-                  <Text style={styles.actionLabel}>{action.label}</Text>
+                  <View style={[styles.editorialActionAccent, { backgroundColor: action.color }]} />
                 </TouchableOpacity>
               );
             })}
@@ -495,7 +528,7 @@ export default function HomeScreen() {
 
         <View style={{ height: 30 }} />
       </ScrollView>
-    </LinearGradient>
+    </View>
   );
 }
 
@@ -519,6 +552,7 @@ const getUserTypeDisplay = (userType) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    backgroundColor: '#F5F5DC', // Beige background
   },
   scrollView: {
     flex: 1,
@@ -547,336 +581,561 @@ const styles = StyleSheet.create({
     color: '#6B7280',
     fontWeight: '500',
   },
-  header: {
-    backgroundColor: '#FFFFFF',
-    paddingTop: 50,
-    paddingHorizontal: 20,
-    paddingBottom: 16,
+  masthead: {
+    marginBottom: 0,
   },
-  headerTop: {
+  mastheadGradient: {
+    paddingTop: 50,
+    paddingBottom: 40,
+    paddingHorizontal: 24,
+  },
+  mastheadContent: {
+    gap: 24,
+  },
+  mastheadHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'flex-start',
+    alignItems: 'center',
   },
-  greeting: {
-    fontSize: 22,
-    fontWeight: '700',
-    color: '#111827',
-    marginBottom: 6,
+  menuButton: {
+    width: 44,
+    height: 44,
+    backgroundColor: 'rgba(245, 245, 220, 0.2)',
+    borderRadius: 22,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: 'rgba(245, 245, 220, 0.3)',
   },
-  userBadge: {
-    backgroundColor: '#DBEAFE',
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 8,
-    alignSelf: 'flex-start',
-  },
-  userType: {
-    fontSize: 11,
-    color: '#1E40AF',
-    fontWeight: '600',
-  },
-  notificationBtn: {
+  notificationButton: {
     position: 'relative',
-    padding: 8,
-    backgroundColor: '#F9FAFB',
-    borderRadius: 8,
+    width: 44,
+    height: 44,
+    backgroundColor: 'rgba(245, 245, 220, 0.2)',
+    borderRadius: 22,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: 'rgba(245, 245, 220, 0.3)',
   },
-  notificationDot: {
+  notificationBadge: {
     position: 'absolute',
-    top: 2,
-    right: 2,
-    backgroundColor: '#EF4444',
-    borderRadius: 6,
-    width: 12,
-    height: 12,
+    top: 8,
+    right: 8,
+    backgroundColor: '#8B4513',
+    borderRadius: 8,
+    width: 16,
+    height: 16,
     justifyContent: 'center',
     alignItems: 'center',
   },
-  notificationCount: {
-    color: '#FFFFFF',
-    fontSize: 8,
+  notificationText: {
+    color: '#F5F5DC',
+    fontSize: 10,
+    fontWeight: '600',
+  },
+  titleSection: {
+    gap: 8,
+  },
+  cityLabel: {
+    fontSize: 12,
+    fontWeight: '800',
+    color: '#F5F5DC',
+    letterSpacing: 2,
+    opacity: 0.8,
+  },
+  mainTitle: {
+    fontSize: 32,
     fontWeight: '700',
+    color: '#F5F5DC',
+    lineHeight: 36,
+    letterSpacing: -0.5,
   },
-  carouselSection: {
-    paddingHorizontal: 20,
-    paddingVertical: 16,
+  userName: {
+    fontSize: 28,
+    fontWeight: '900',
+    color: '#D2B48C',
   },
-  carousel: {
+  userTypeBadge: {
+    backgroundColor: 'rgba(245, 245, 220, 0.2)',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 20,
+    alignSelf: 'flex-start',
+    borderWidth: 1,
+    borderColor: 'rgba(245, 245, 220, 0.3)',
+  },
+  userTypeText: {
+    fontSize: 10,
+    fontWeight: '700',
+    color: '#F5F5DC',
+    letterSpacing: 1,
+  },
+  urbanBanner: {
+    marginHorizontal: -24, // Bleed to edges
+    marginBottom: 32,
+  },
+  urbanBannerContainer: {
     position: 'relative',
-    borderRadius: 16,
+    height: 240,
     overflow: 'hidden',
-    height: 180,
   },
-  carouselImage: {
+  urbanBannerImage: {
     width: '100%',
     height: '100%',
     resizeMode: 'cover',
   },
-  carouselOverlay: {
+  urbanBannerOverlay: {
     position: 'absolute',
     top: 0,
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: 'rgba(0,0,0,0.4)',
+    justifyContent: 'flex-end',
+    padding: 24,
+  },
+  urbanBannerContent: {
+    marginBottom: 20,
+  },
+  urbanBannerCategory: {
+    fontSize: 11,
+    fontWeight: '900',
+    color: '#F5F5DC',
+    letterSpacing: 2,
+    marginBottom: 4,
+    opacity: 0.9,
+  },
+  urbanBannerTitle: {
+    fontSize: 28,
+    fontWeight: '900',
+    color: '#F5F5DC',
+    lineHeight: 32,
+    marginBottom: 8,
+    letterSpacing: -0.5,
+  },
+  urbanBannerSubtitle: {
+    fontSize: 14,
+    color: '#D2B48C',
+    fontWeight: '600',
+    letterSpacing: 0.5,
+  },
+  urbanBannerControls: {
+    flexDirection: 'row',
     justifyContent: 'space-between',
-    padding: 20,
+    position: 'absolute',
+    top: 24,
+    right: 24,
+    gap: 8,
   },
-  carouselContent: {
-    flex: 1,
-    justifyContent: 'center',
+  urbanBannerBtn: {
+    backgroundColor: 'rgba(245, 245, 220, 0.2)',
+    padding: 10,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: 'rgba(245, 245, 220, 0.3)',
   },
-  carouselTitle: {
-    fontSize: 20,
+  urbanBannerDots: {
+    position: 'absolute',
+    bottom: 24,
+    left: 24,
+    flexDirection: 'row',
+    gap: 8,
+  },
+  urbanDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: 'rgba(245, 245, 220, 0.4)',
+  },
+  urbanActiveDot: {
+    backgroundColor: '#F5F5DC',
+    width: 24,
+  },
+  statsGrid: {
+    paddingHorizontal: 24,
+    marginBottom: 40,
+    position: 'relative',
+  },
+  statCardLarge: {
+    backgroundColor: '#2C1810',
+    borderRadius: 20,
+    padding: 24,
+    marginBottom: 20,
+    position: 'relative',
+    overflow: 'hidden',
+  },
+  diagonalCard: {
+    transform: [{ rotate: '-2deg' }],
+    marginHorizontal: 8,
+  },
+  statCardHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+    marginBottom: 16,
+  },
+  statCardCategory: {
+    fontSize: 10,
+    fontWeight: '900',
+    color: '#D2B48C',
+    letterSpacing: 1.5,
+  },
+  statCardNumber: {
+    fontSize: 48,
+    fontWeight: '900',
+    color: '#F5F5DC',
+    lineHeight: 48,
+    marginBottom: 8,
+  },
+  statCardLabel: {
+    fontSize: 14,
     fontWeight: '800',
-    color: '#FFFFFF',
+    color: '#D2B48C',
+    letterSpacing: 1,
+    lineHeight: 16,
+  },
+  statCardAccent: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    width: 4,
+    height: '100%',
+    backgroundColor: '#8B4513',
+  },
+  smallCardsContainer: {
+    flexDirection: 'row',
+    gap: 16,
+    marginBottom: 20,
+  },
+  statCardSmall: {
+    flex: 1,
+    backgroundColor: '#F5F5DC',
+    borderRadius: 16,
+    padding: 20,
+    position: 'relative',
+    borderWidth: 2,
+    borderColor: '#E6D7C3',
+  },
+  staggeredCard1: {
+    transform: [{ rotate: '1deg' }],
+    marginTop: -8,
+  },
+  staggeredCard2: {
+    transform: [{ rotate: '-1deg' }],
+    marginTop: 8,
+  },
+  smallCardNumber: {
+    fontSize: 24,
+    fontWeight: '900',
+    color: '#2C1810',
+    marginBottom: 8,
+  },
+  smallCardLabel: {
+    fontSize: 10,
+    fontWeight: '800',
+    color: '#8B4513',
+    letterSpacing: 0.5,
+    lineHeight: 12,
+    marginBottom: 12,
+  },
+  statCardMedium: {
+    position: 'relative',
+    height: 120,
+  },
+  overlappingCard: {
+    transform: [{ rotate: '1.5deg' }],
+    marginTop: -40,
+    marginLeft: 40,
+    marginRight: 20,
+  },
+  resolvedCardContent: {
+    backgroundColor: '#2C5530',
+    borderRadius: 18,
+    padding: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+    position: 'relative',
+    zIndex: 2,
+    gap: 8,
+  },
+  resolvedCardBg: {
+    position: 'absolute',
+    top: 8,
+    left: 8,
+    right: -8,
+    bottom: -8,
+    backgroundColor: '#E8F5E8',
+    borderRadius: 18,
+    zIndex: 1,
+  },
+  resolvedCardNumber: {
+    fontSize: 28,
+    fontWeight: '900',
+    color: '#F5F5DC',
+  },
+  resolvedCardLabel: {
+    fontSize: 12,
+    fontWeight: '800',
+    color: '#D2F4D6',
+    letterSpacing: 1,
+  },
+  editorialSection: {
+    paddingHorizontal: 24,
+    marginBottom: 40,
+  },
+  editorialHeader: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    marginBottom: 24,
+    gap: 16,
+  },
+  editorialTitle: {
+    fontSize: 24,
+    fontWeight: '900',
+    color: '#2C1810',
+    lineHeight: 26,
+    letterSpacing: -0.5,
+  },
+  editorialLine: {
+    flex: 1,
+    height: 3,
+    backgroundColor: '#8B4513',
+    marginBottom: 8,
+  },
+  impactCardsContainer: {
+    gap: 16,
+  },
+  impactCardPrimary: {
+    backgroundColor: '#2C5530',
+    borderRadius: 20,
+    padding: 24,
+    position: 'relative',
+    transform: [{ rotate: '-1deg' }],
+    marginHorizontal: 8,
+  },
+  impactPrimaryNumber: {
+    fontSize: 56,
+    fontWeight: '900',
+    color: '#F5F5DC',
+    lineHeight: 56,
+    marginBottom: 8,
+  },
+  impactPrimaryLabel: {
+    fontSize: 16,
+    fontWeight: '800',
+    color: '#D2F4D6',
+    letterSpacing: 1,
+    lineHeight: 18,
+  },
+  impactPrimaryIcon: {
+    position: 'absolute',
+    top: 24,
+    right: 24,
+  },
+  impactCardsSecondary: {
+    flexDirection: 'row',
+    gap: 12,
+  },
+  impactCardSecondary: {
+    flex: 1,
+    backgroundColor: '#F0E6D2',
+    borderRadius: 16,
+    padding: 16,
+    alignItems: 'center',
+    borderWidth: 2,
+    borderColor: '#E6D7C3',
+  },
+  impactSecondaryNumber: {
+    fontSize: 20,
+    fontWeight: '900',
+    color: '#2C1810',
     marginBottom: 4,
   },
-  carouselDesc: {
-    fontSize: 13,
-    color: 'rgba(255,255,255,0.9)',
-    fontWeight: '500',
-  },
-  carouselControls: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginTop: 20,
-  },
-  carouselBtn: {
-    backgroundColor: 'rgba(255,255,255,0.2)',
-    padding: 8,
-    borderRadius: 8,
-  },
-  carouselDots: {
-    position: 'absolute',
-    bottom: 12,
-    left: 20,
-    flexDirection: 'row',
-    gap: 6,
-  },
-  dot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: 'rgba(255,255,255,0.4)',
-  },
-  activeDot: {
-    backgroundColor: '#FFFFFF',
-    width: 20,
-  },
-  statsSection: {
-    paddingHorizontal: 20,
-    paddingBottom: 20,
-  },
-  statsRow: {
-    flexDirection: 'row',
-    gap: 12,
-  },
-  statCard: {
-    flex: 1,
-    padding: 16,
-    borderRadius: 12,
-    alignItems: 'center',
-  },
-  statIcon: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    justifyContent: 'center',
-    alignItems: 'center',
+  impactSecondaryLabel: {
+    fontSize: 9,
+    fontWeight: '800',
+    color: '#8B4513',
+    letterSpacing: 0.5,
+    textAlign: 'center',
     marginBottom: 8,
   },
-  statNumber: {
-    fontSize: 18,
-    fontWeight: '800',
-    color: '#111827',
-    marginBottom: 2,
+  editorialActivitySection: {
+    paddingHorizontal: 24,
+    marginBottom: 40,
   },
-  statLabel: {
-    fontSize: 11,
-    color: '#6B7280',
-    fontWeight: '600',
-  },
-  impactSection: {
-    paddingHorizontal: 20,
-    paddingBottom: 20,
-  },
-  sectionTitle: {
-    fontSize: 16,
-    fontWeight: '800',
-    color: '#111827',
-    marginBottom: 12,
-  },
-  impactGrid: {
-    flexDirection: 'row',
-    gap: 10,
-  },
-  impactCard: {
-    flex: 1,
-    backgroundColor: '#FFFFFF',
-    padding: 14,
-    borderRadius: 10,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 4,
-    elevation: 2,
-  },
-  impactHeader: {
+  activityHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 6,
+    alignItems: 'flex-start',
+    marginBottom: 24,
   },
-  impactValue: {
-    fontSize: 16,
-    fontWeight: '800',
-    color: '#111827',
-  },
-  impactLabel: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: '#111827',
-    marginBottom: 2,
-  },
-  impactSub: {
-    fontSize: 10,
-    color: '#9CA3AF',
-    fontWeight: '500',
-  },
-  activitySection: {
-    paddingHorizontal: 20,
-    paddingBottom: 20,
-  },
-  sectionHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 12,
-  },
-  seeAllBtn: {
-    fontSize: 12,
-    color: '#2563EB',
-    fontWeight: '600',
-  },
-  activityList: {
-    gap: 10,
-  },
-  activityItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#FFFFFF',
-    padding: 14,
-    borderRadius: 10,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 4,
-    elevation: 2,
-  },
-  activityIcon: {
-    width: 32,
-    height: 32,
-    backgroundColor: '#F3F4F6',
-    borderRadius: 16,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginRight: 12,
-  },
-  activityEmoji: {
-    fontSize: 14,
-  },
-  activityContent: {
-    flex: 1,
+  activityTitleContainer: {
+    position: 'relative',
   },
   activityTitle: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: '#111827',
-    marginBottom: 2,
+    fontSize: 20,
+    fontWeight: '900',
+    color: '#2C1810',
+    lineHeight: 22,
+    letterSpacing: -0.3,
   },
-  activityTime: {
-    fontSize: 11,
-    color: '#9CA3AF',
-    fontWeight: '500',
+  activityAccent: {
+    position: 'absolute',
+    bottom: -4,
+    left: 0,
+    width: 40,
+    height: 3,
+    backgroundColor: '#8B4513',
   },
-  activityStatus: {
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 6,
+  seeAllButton: {
+    backgroundColor: '#2C1810',
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 20,
+    transform: [{ rotate: '2deg' }],
   },
-  statusText: {
-    fontSize: 9,
-    color: '#FFFFFF',
-    fontWeight: '700',
-    textTransform: 'capitalize',
+  seeAllText: {
+    fontSize: 10,
+    fontWeight: '800',
+    color: '#F5F5DC',
+    letterSpacing: 1,
   },
-  actionsSection: {
-    paddingHorizontal: 20,
-    paddingBottom: 20,
-  },
-  actionsGrid: {
-    flexDirection: 'row',
+  editorialActivityList: {
     gap: 12,
   },
-  actionCard: {
-    flex: 1,
-    padding: 16,
-    borderRadius: 12,
-    alignItems: 'center',
-  },
-  actionIcon: {
-    width: 32,
-    height: 32,
+  editorialActivityItem: {
+    backgroundColor: '#F0E6D2',
     borderRadius: 16,
-    justifyContent: 'center',
+    padding: 16,
+    flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 8,
+    borderWidth: 1,
+    borderColor: '#E6D7C3',
+    position: 'relative',
+    overflow: 'hidden',
   },
-  actionLabel: {
-    fontSize: 11,
+  editorialActivityContent: {
+    flex: 1,
+  },
+  editorialActivityTitle: {
+    fontSize: 14,
     fontWeight: '700',
-    color: '#374151',
+    color: '#2C1810',
+    marginBottom: 4,
+  },
+  editorialActivityTime: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: '#8B4513',
+    letterSpacing: 0.5,
+  },
+  editorialActivityStatus: {
+    position: 'absolute',
+    left: 0,
+    top: 0,
+    bottom: 0,
+    width: 4,
+  },
+  editorialActivityIcon: {
+    fontSize: 20,
+    marginLeft: 12,
+  },
+  editorialActionsSection: {
+    paddingHorizontal: 24,
+    marginBottom: 40,
+  },
+  actionsHeader: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    marginBottom: 24,
+    gap: 16,
+  },
+  actionsTitle: {
+    fontSize: 20,
+    fontWeight: '900',
+    color: '#2C1810',
+    lineHeight: 22,
+    letterSpacing: -0.3,
+  },
+  actionsTitleLine: {
+    flex: 1,
+    height: 2,
+    backgroundColor: '#8B4513',
+    marginBottom: 6,
+  },
+  editorialActionsGrid: {
+    gap: 16,
+  },
+  editorialActionCard: {
+    borderRadius: 18,
+    padding: 20,
+    position: 'relative',
+    overflow: 'hidden',
+    borderWidth: 2,
+    borderColor: '#E6D7C3',
+  },
+  actionCardLeft: {
+    transform: [{ rotate: '-1deg' }],
+    marginRight: 20,
+  },
+  actionCardRight: {
+    transform: [{ rotate: '1deg' }],
+    marginLeft: 20,
+  },
+  editorialActionContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 16,
+  },
+  editorialActionLabel: {
+    fontSize: 12,
+    fontWeight: '600',
+    letterSpacing: 0.5,
+    lineHeight: 14,
+  },
+  editorialActionAccent: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    width: 6,
+    height: '100%',
   },
   contractorSection: {
-    paddingHorizontal: 20,
-    paddingBottom: 20,
+    paddingHorizontal: 24,
+    marginBottom: 40,
   },
   contractorCards: {
     flexDirection: 'row',
-    gap: 12,
+    gap: 16,
   },
   contractorCard: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
-    padding: 18,
-    borderRadius: 12,
+    backgroundColor: '#F0E6D2',
+    borderRadius: 18,
+    padding: 20,
     alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.06,
-    shadowRadius: 8,
-    elevation: 3,
+    borderWidth: 2,
+    borderColor: '#E6D7C3',
   },
   contractorIcon: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: 10,
+    marginBottom: 12,
   },
   contractorNumber: {
-    fontSize: 20,
-    fontWeight: '800',
-    color: '#111827',
-    marginBottom: 4,
+    fontSize: 24,
+    fontWeight: '900',
+    color: '#2C1810',
+    marginBottom: 8,
   },
   contractorLabel: {
-    fontSize: 12,
-    color: '#6B7280',
-    fontWeight: '600',
+    fontSize: 10,
+    color: '#8B4513',
+    fontWeight: '800',
     textAlign: 'center',
+    letterSpacing: 0.5,
   },
 });
